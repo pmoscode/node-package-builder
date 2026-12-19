@@ -41,19 +41,19 @@
     "bump:patch": "yarn version --patch"
   },
   "dependencies": {
-    "argparse": "^3.0.4",
+    "argparse": "^3.0.5",
     "deepmerge": "^4.3.1",
     "tslog": "^5.5.1"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.8",
+    "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@types/argparse": "^2.0.17",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "@typhonjs-typedoc/typedoc-theme-dmt": "^0.4.0",
     "babel-jest": "^30.5.2",
     "babel-plugin-transform-import-meta": "^3.1.0",
