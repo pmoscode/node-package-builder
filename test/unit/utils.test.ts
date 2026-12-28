@@ -36,6 +36,29 @@ describe('Testing Util class', () => {
         expect(() => new Utils(args)).toThrow('path must not escape the project directory');
     });
 
+    test('accepts paths contained inside the project directory', () => {
+        const utils = new Utils({
+            ...testArgs,
+            env_dir: 'config/envs',
+            backup_name: 'original-package.json',
+        });
+
+        expect(utils.getEnvironment()).toBe('test');
+    });
+
+    test('savePackageJson writes formatted JSON with a trailing newline', () => {
+        const utils = new Utils(testArgs);
+        const writeFile = jest.spyOn(fs, 'writeFileSync').mockImplementation(() => undefined);
+
+        utils.savePackageJson({ name: 'demo' });
+
+        expect(writeFile).toHaveBeenCalledWith(
+            expect.stringMatching(/package\.json$/),
+            '{\n  "name": "demo"\n}\n',
+            'utf-8',
+        );
+    });
+
     test('loadEnvironmentJson', () => {
         const utils: Utils = new Utils(testArgs);
         const testData = '{}';
