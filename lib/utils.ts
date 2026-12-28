@@ -44,16 +44,18 @@ export class Utils {
     constructor(private parsedArgs: ParsedArgs) {
         const rootFolder = process.cwd();
 
-        this.validatePath(parsedArgs.env_dir, rootFolder, 'env_dir');
-        this.validatePath(parsedArgs.backup_name, rootFolder, 'backup_name');
+        const envDir = path.resolve(rootFolder, parsedArgs.env_dir);
+        const backupPath = path.resolve(rootFolder, parsedArgs.env_dir, parsedArgs.backup_name);
+
+        this.validatePath(envDir, rootFolder, 'env_dir');
+        this.validatePath(backupPath, rootFolder, 'backup_name');
 
         this.packageJsonPath = path.join(rootFolder, 'package.json');
-        this.environmentJsonPath = path.join(
-            rootFolder,
-            this.parsedArgs.env_dir,
-            `${this.parsedArgs.environment}.json`,
-        );
-        this.backupJsonPath = path.join(rootFolder, this.parsedArgs.env_dir, this.parsedArgs.backup_name);
+        const environmentJsonPath = path.resolve(envDir, `${this.parsedArgs.environment}.json`);
+        this.validatePath(environmentJsonPath, envDir, 'environment');
+
+        this.environmentJsonPath = environmentJsonPath;
+        this.backupJsonPath = backupPath;
     }
 
     /**
@@ -66,8 +68,9 @@ export class Utils {
      * @private
      */
     private validatePath(segment: string, rootFolder: string, paramName: string) {
-        const resolved = path.resolve(rootFolder, segment);
-        if (!resolved.startsWith(rootFolder + path.sep) && resolved !== rootFolder) {
+        const resolved = path.isAbsolute(segment) ? path.resolve(segment) : path.resolve(rootFolder, segment);
+        const relativePath = path.relative(rootFolder, resolved);
+        if (relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
             throw new Error(`Invalid ${paramName}: path must not escape the project directory.`);
         }
     }
@@ -152,7 +155,8 @@ export class Utils {
             fs.copyFileSync(this.backupJsonPath, this.packageJsonPath);
             fs.unlinkSync(this.backupJsonPath);
         } catch (e) {
-            this.logError(`Could not find backup file '${this.backupJsonPath}'!`, e);
+            this.logError(`Could not restore backup file '${this.backupJsonPath}'!`, e);
+            throw new Error('exit');
         }
     }
 
@@ -182,7 +186,7 @@ export class Utils {
         try {
             return fs.readFileSync(this.backupJsonPath, 'utf-8');
         } catch (e) {
-            this.logError('Could not load backup file ".package.json"...', e);
+            this.logError(`Could not load backup file '${this.backupJsonPath}'...`, e);
             throw new Error('exit');
         }
     }
@@ -220,7 +224,7 @@ export class Utils {
      */
     public savePackageJson(mergedPackage: Record<string, unknown>) {
         try {
-            fs.writeFileSync(this.packageJsonPath, JSON.stringify(mergedPackage, null, 2), 'utf-8');
+            fs.writeFileSync(this.packageJsonPath, `${JSON.stringify(mergedPackage, null, 2)}\n`, 'utf-8');
         } catch (e) {
             this.logError('Could not save new "package.json"...', e);
             throw new Error('exit');

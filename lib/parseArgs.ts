@@ -8,9 +8,19 @@ import path from 'path';
  */
 function getVersion(): string {
     try {
-        const pkgPath = path.resolve(__dirname, '..', 'package.json');
-        const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-        return pkg.version ?? 'unknown';
+        const packagePaths = [
+            path.resolve(__dirname, '..', 'package.json'),
+            path.resolve(__dirname, '..', '..', 'package.json'),
+        ];
+
+        for (const pkgPath of packagePaths) {
+            if (!fs.existsSync(pkgPath)) continue;
+
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+            if (typeof pkg.version === 'string') return pkg.version;
+        }
+
+        return 'unknown';
     } catch {
         return 'unknown';
     }

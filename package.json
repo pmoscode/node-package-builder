@@ -3,7 +3,7 @@
   "version": "1.2.1",
   "description": "A node package helper which assists you in organizing your package.json for multiple environment",
   "bin": {
-    "npb": "bin/npb.js"
+    "npb": "dist/bin/npb.js"
   },
   "keywords": [
     "npm",
@@ -15,8 +15,8 @@
     "manage",
     "versions"
   ],
-  "main": "bin/npb.js",
-  "types": "bin/npb.d.ts",
+  "main": "dist/bin/npb.js",
+  "types": "dist/bin/npb.d.ts",
   "repository": "https://github.com/pmoscode/node-package-builder.git",
   "author": "Peter Motzko <info@pmoscode.de>",
   "license": "MIT",
@@ -24,8 +24,7 @@
     "node": ">=18"
   },
   "files": [
-    "bin/",
-    "lib/",
+    "dist/",
     "LICENSE",
     "Readme.md"
   ],

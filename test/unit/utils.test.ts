@@ -28,6 +28,14 @@ describe('Testing Util class', () => {
         expect(utils.getEnvironment()).toBe('test');
     });
 
+    test.each([
+        ['environment directory', { ...testArgs, env_dir: '../outside' }],
+        ['backup file', { ...testArgs, backup_name: '../../../outside.json' }],
+        ['environment file', { ...testArgs, environment: '../outside' }],
+    ])('rejects paths escaping the project root via %s', (_description, args) => {
+        expect(() => new Utils(args)).toThrow('path must not escape the project directory');
+    });
+
     test('loadEnvironmentJson', () => {
         const utils: Utils = new Utils(testArgs);
         const testData = '{}';
